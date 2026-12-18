@@ -15,14 +15,18 @@ en streaming avec le lecteur YouTube officiel intégré. Projet personnel, non a
 
 ## Mettre à jour le catalogue
 
+Une seule commande, depuis le dossier du projet :
+
 ```powershell
-yt-dlp --flat-playlist --print "%(id)s`t%(duration)s`t%(view_count)s`t%(title)s" "https://www.youtube.com/@OliverSjostrom/videos" | Out-File -Encoding utf8 data/catalog.tsv
-node tools/build.mjs
+.\tools\update.ps1
 ```
 
-`data/full.tsv` (descriptions, dates) se régénère avec `yt-dlp --skip-download --print ...` ; YouTube limite
-le débit au-delà de ~350 vidéos d'affilée, relancer plus tard au besoin. Seuls les titres mentionnant
-« dumbbell »/« with weights » (ou la description/les tags) sont retenus ; la durée vient du titre (« 20 Min »).
+Elle relit la liste des vidéos de la chaîne avec yt-dlp (sans rien télécharger), récupère la date et la description
+des nouvelles vidéos (40 au plus par passage, pour ne pas être bloqué par YouTube), régénère `index.html`, puis
+publie sur GitHub Pages s'il y a du nouveau. `-NoPush` prépare les changements sans publier.
+Les vidéos retenues sont celles dont le titre, la description ou les tags parlent d'haltères (« dumbbell », « with weights ») ;
+la durée vient du titre (« 20 Min »). La progression (Firebase) n'est jamais touchée : les nouvelles vidéos s'ajoutent
+simplement au tirage de leur durée.
 
 ## Fichiers
 
