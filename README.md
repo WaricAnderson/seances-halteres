@@ -5,6 +5,7 @@ pas encore faite dans le cycle en cours. Quand toutes les vidéos d'une durée s
 L'historique est partagé entre PC et téléphone (connexion Google, Firebase).
 
 - En ligne : https://waricanderson.github.io/seances-halteres/
+- Onglet **Statistiques** : séances, temps total, série de semaines, répartition par durée et par zone, historique daté (suppression possible).
 - Installation Android : ouvrir l'adresse dans Chrome → menu → « Ajouter à l'écran d'accueil ».
 
 ## Droits sur les vidéos
@@ -23,7 +24,7 @@ Une seule commande, depuis le dossier du projet :
 
 Elle relit la liste des vidéos de la chaîne avec yt-dlp (sans rien télécharger), récupère la date et la description
 des nouvelles vidéos (40 au plus par passage, pour ne pas être bloqué par YouTube), régénère `index.html`, puis
-publie sur GitHub Pages s'il y a du nouveau. `-NoPush` prépare les changements sans publier.
+publie sur GitHub Pages s'il y a du nouveau. Une tâche planifiée Windows « Séances haltères – catalogue » la lance chaque dimanche à 10 h (journal : `data/update.log`). `-NoPush` prépare les changements sans publier.
 Les vidéos retenues sont celles dont le titre, la description ou les tags parlent d'haltères (« dumbbell », « with weights ») ;
 la durée vient du titre (« 20 Min »). La progression (Firebase) n'est jamais touchée : les nouvelles vidéos s'ajoutent
 simplement au tirage de leur durée.

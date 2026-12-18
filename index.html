@@ -72,6 +72,40 @@ footer{padding:18px max(5vw,16px) max(28px,env(safe-area-inset-bottom));font-siz
 footer .wrap{display:flex;flex-wrap:wrap;gap:8px 20px;justify-content:space-between}
 #sync{font-weight:600}
 .cr{flex-basis:100%}.cr a{color:inherit}
+nav.tabs{display:flex;gap:6px;margin-top:16px}
+nav.tabs a{color:#fff;text-decoration:none;font:600 16px Inter,sans-serif;padding:10px 16px;border-radius:10px;min-height:44px;display:inline-flex;align-items:center}
+nav.tabs a[aria-current=page]{background:rgba(0,0,0,.22)}
+nav.tabs a:focus-visible{outline:3px solid #fff}
+.figs{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr));gap:2px;background:var(--line);border-radius:14px;overflow:hidden}
+.figs div{background:var(--bg);padding:16px 18px}
+.figs b{display:block;font:800 clamp(34px,5vw,48px)/1 "Barlow Condensed",sans-serif}
+.figs div:first-child b{color:var(--red2)}
+.figs span{font-size:14px;color:var(--mut)}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:clamp(18px,3vw,36px);margin-top:clamp(22px,3vw,36px)}
+.cols h3,.hist h3{font:700 22px "Barlow Condensed",sans-serif;margin:0 0 12px}
+.weeks{display:flex;align-items:flex-end;gap:6px;height:150px;border-bottom:2px solid var(--ink);padding-top:18px}
+.weeks div{flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;height:100%;gap:4px}
+.weeks i{display:block;width:100%;background:var(--red);border-radius:4px 4px 0 0;min-height:2px}
+.weeks i.zero{background:var(--line)}
+.weeks em{font:600 13px Inter,sans-serif;font-style:normal}
+.wlab{display:flex;gap:6px;margin-top:6px}.wlab span{flex:1;text-align:center;font-size:12px;color:var(--mut);white-space:nowrap;overflow:hidden}
+.rows{display:grid;gap:10px}
+.row{display:grid;grid-template-columns:7em minmax(0,1fr) auto;gap:10px;align-items:center;font-size:15px}
+.row .bar{height:14px}
+.row small{color:var(--mut);font-size:13px;white-space:nowrap}
+.top5{margin:0;padding:0;list-style:none;display:grid;gap:8px;grid-template-columns:none}
+.top5 li{grid-template-columns:minmax(0,1fr) auto}
+.top5 b{font:800 24px "Barlow Condensed",sans-serif;color:var(--red2)}
+.hist{margin-top:clamp(22px,3vw,36px)}
+.hist h4{font:600 15px Inter,sans-serif;color:var(--mut);margin:18px 0 8px}
+.hist ul{grid-template-columns:none;gap:6px}
+.hist li{grid-template-columns:4.5em minmax(0,1fr) auto;padding:10px 12px}
+.hist li .d{font-weight:600;font-size:14px;grid-row:1/3}
+.hist li .sub{grid-column:2}
+.hist li .del{grid-row:1/3;grid-column:3}
+.hist li .del{width:40px;height:40px;border-radius:50%;border:1px solid var(--line);background:transparent;color:var(--mut);cursor:pointer;font:600 18px Inter,sans-serif}
+.empty{padding:28px;border:2px dashed var(--line);border-radius:14px;text-align:center;color:var(--mut)}
+[hidden]{display:none!important}
 </style>
 </head>
 <body>
@@ -80,11 +114,30 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:8px 20px;justify-content:space-betw
     <h1>Séances haltères</h1>
     <div id="acct"><button type="button" id="login">Se connecter avec Google</button></div>
   </div>
-  <p>Choisis le temps que tu as : je tire une vidéo d'Oliver Sjöström que tu n'as pas encore faite dans ce cycle.</p>
-  <div class="chips" id="chips" role="group" aria-label="Durée"></div>
+  <nav class="tabs" aria-label="Pages"><a href="#" id="t-tirage">Tirage</a><a href="#stats" id="t-stats">Statistiques</a></nav>
+  <div id="h-tirage">
+    <p>Choisis le temps que tu as : je tire une vidéo d'Oliver Sjöström que tu n'as pas encore faite dans ce cycle.</p>
+    <div class="chips" id="chips" role="group" aria-label="Durée"></div>
+  </div>
 </div></header>
 
-<main>
+<main id="v-stats" hidden>
+<section class="band"><div class="wrap">
+  <div class="figs" id="figs"></div>
+  <div class="cols">
+    <div><h3>Séances par semaine</h3><div class="weeks" id="weeks"></div><div class="wlab" id="wlab"></div></div>
+    <div><h3>Par durée : séances et cycle en cours</h3><div class="rows" id="byb"></div></div>
+    <div><h3>Par zone travaillée</h3><div class="rows" id="byf"></div></div>
+    <div><h3>Les plus faites</h3><ul class="top5" id="top5"></ul></div>
+  </div>
+</div></section>
+<section class="band list"><div class="wrap hist">
+  <h3 id="ht">Historique</h3>
+  <div id="hist"></div>
+</div></section>
+</main>
+
+<main id="v-tirage">
 <section class="band"><div class="wrap stage">
   <div class="card">
     <p class="kick" id="kick">Tirage</p>
@@ -209,10 +262,31 @@ function persist(b) {
   remoteSave?.(b, prog[b]);
 }
 
+// Historique : une entrée par séance faite {id, b, s, d:'AAAA-MM-JJ', ts}, rangée par clé
+let log = {};
+try { log = JSON.parse(localStorage.getItem('halteres.log') || '{}'); } catch {}
+let remoteLog = null;
+const saveLog = () => { try { localStorage.setItem('halteres.log', JSON.stringify(log)); } catch {} };
+const newKey = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+function logAdd(b, id) {
+  const v = groups[b].find(x => x.id === id), k = newKey();
+  log[k] = { id, b, s: v ? v.s : b * 60, d: today(), ts: Date.now() };
+  saveLog(); remoteLog?.add(k, log[k]); return k;
+}
+function logDel(k) { if (!log[k]) return; delete log[k]; saveLog(); remoteLog?.del(k); }
+// Une seule fois : les séances faites avant l'historique deviennent des entrées (date de dernière fois)
+try {
+  if (!localStorage.getItem('halteres.seeded')) {
+    for (const [b, p] of Object.entries(prog)) for (const [id, d] of Object.entries(p.last || {}))
+      if (!Object.values(log).some(e => e.id === id && e.d === d)) log[newKey()] = { id, b: +b, s: (groups[b]?.find(x => x.id === id)?.s) || b * 60, d, ts: new Date(d + 'T12:00').getTime() };
+    saveLog(); localStorage.setItem('halteres.seeded', '1');
+  }
+} catch {}
+
 const undoBtn = '<button class="btn" id="undo" type="button">Annuler</button>';
 function markDone(b, id) {
   const p = P(b), g = groups[b];
-  st.undo = { b, prev: JSON.parse(JSON.stringify(p)) };
+  st.undo = { b, prev: JSON.parse(JSON.stringify(p)), k: logAdd(b, id) };
   if (!p.done.includes(id)) p.done.push(id);
   p.last[id] = today();
   let msg = 'Bravo, séance enregistrée.';
@@ -247,12 +321,88 @@ $('list').addEventListener('click', e => {
 });
 $('note').addEventListener('click', e => {
   if (e.target.id !== 'undo' || !st.undo) return;
-  const b = st.undo.b; prog[b] = st.undo.prev; st.undo = null;
+  const b = st.undo.b; prog[b] = st.undo.prev; if (st.undo.k) logDel(st.undo.k); st.undo = null;
   $('note').textContent = 'Annulé.'; persist(b); render();
 });
 
+// ---------- Statistiques ----------
+const byId = Object.fromEntries(V.map(v => [v.id, v]));
+const dayOf = s => new Date(s + 'T12:00');
+const monday = dt => { const x = new Date(dt); x.setHours(12,0,0,0); x.setDate(x.getDate() - ((x.getDay() + 6) % 7)); return x; };
+const iso = dt => dt.getFullYear() + '-' + String(dt.getMonth()+1).padStart(2,'0') + '-' + String(dt.getDate()).padStart(2,'0');
+const hm = s => { const m = Math.round(s / 60); return m < 60 ? m + ' min' : Math.floor(m/60) + ' h ' + String(m%60).padStart(2,'0'); };
+const bars = (items, max) => items.map(([l, n, extra]) => `<div class="row"><span>${esc(l)}</span><div class="bar"><i style="width:${max ? 100*n/max : 0}%"></i></div><small>${extra}</small></div>`).join('');
+
+function renderStats() {
+  const E = Object.entries(log).map(([k, e]) => ({ k, ...e })).sort((a, b) => b.ts - a.ts);
+  const now = new Date(), wk = iso(monday(now)), mo = today().slice(0, 7);
+  const tot = E.reduce((a, e) => a + (e.s || 0), 0);
+  const thisW = E.filter(e => e.d >= wk), thisM = E.filter(e => e.d.startsWith(mo));
+  // Série : semaines consécutives avec au moins une séance (la semaine en cours compte si elle en a)
+  const weeksSet = new Set(E.map(e => iso(monday(dayOf(e.d)))));
+  let streak = 0, w = monday(now); if (!weeksSet.has(iso(w))) w.setDate(w.getDate() - 7);
+  while (weeksSet.has(iso(w))) { streak++; w.setDate(w.getDate() - 7); }
+  const distinct = new Set(E.map(e => e.id)).size;
+  $('figs').innerHTML = [
+    [E.length, E.length > 1 ? 'séances en tout' : 'séance en tout'],
+    [hm(tot), "d'entraînement"],
+    [thisW.length, 'cette semaine · ' + hm(thisW.reduce((a, e) => a + e.s, 0))],
+    [thisM.length, 'ce mois-ci'],
+    [streak, streak > 1 ? 'semaines de suite' : 'semaine de suite'],
+    [distinct + ' / ' + V.length, 'vidéos différentes faites']
+  ].map(([n, l]) => `<div><b>${esc(n)}</b><span>${esc(l)}</span></div>`).join('');
+
+  // 12 dernières semaines
+  const W = []; let m0 = monday(now); m0.setDate(m0.getDate() - 77);
+  for (let i = 0; i < 12; i++) { const a = iso(m0); m0.setDate(m0.getDate() + 7); const z = iso(m0); W.push([a, E.filter(e => e.d >= a && e.d < z).length]); }
+  const wmax = Math.max(1, ...W.map(x => x[1]));
+  $('weeks').innerHTML = W.map(([a, n]) => `<div title="Semaine du ${esc(shortDay(a))} : ${n} séance(s)">${n ? `<em>${n}</em>` : ''}<i class="${n ? '' : 'zero'}" style="height:${100*n/wmax}%"></i></div>`).join('');
+  $('wlab').innerHTML = W.map(([a], i) => `<span>${i % 3 === 0 || i === 11 ? esc(shortDay(a)) : ''}</span>`).join('');
+
+  const cnt = f => { const m = {}; E.forEach(e => { const k = f(e); m[k] = (m[k] || 0) + 1; }); return m; };
+  const cb = cnt(e => e.b), bmax = Math.max(1, ...Object.values(cb));
+  $('byb').innerHTML = bars(keys.map(b => { const p = P(b), g = groups[b], n = p.done.filter(id => g.some(x => x.id === id)).length; return [label(b), cb[b] || 0, `${cb[b] || 0} · cycle ${p.c} : ${n}/${g.length}`]; }), bmax);
+  const cf = cnt(e => byId[e.id]?.f || 'Autre'), fmax = Math.max(1, ...Object.values(cf));
+  $('byf').innerHTML = ['Corps entier', 'Haut du corps', 'Bas du corps', 'Abdos'].map(f => [f, cf[f] || 0, String(cf[f] || 0)]).map(r => bars([r], fmax)).join('');
+  const ci = Object.entries(cnt(e => e.id)).sort((a, b) => b[1] - a[1]).slice(0, 5);
+  $('top5').innerHTML = ci.length ? ci.map(([id, n]) => `<li><button class="pl" type="button" data-id="${esc(id)}">${esc(byId[id]?.t || id)}</button><b>×${n}</b></li>`).join('') : '<li class="empty">Pas encore de séance.</li>';
+
+  $('ht').textContent = E.length ? `Historique (${E.length})` : 'Historique';
+  if (!E.length) { $('hist').innerHTML = '<p class="empty">Ton historique apparaîtra ici dès ta première séance marquée comme faite.</p>'; return; }
+  let html = '', cur = '';
+  for (const e of E) {
+    const mth = dayOf(e.d).toLocaleDateString('fr-FR', { month: 'long', year: 'numeric' });
+    if (mth !== cur) { html += (cur ? '</ul>' : '') + `<h4>${esc(mth[0].toUpperCase() + mth.slice(1))}</h4><ul>`; cur = mth; }
+    const v = byId[e.id];
+    html += `<li><span class="d">${esc(dayOf(e.d).toLocaleDateString('fr-FR', { weekday: 'short', day: 'numeric' }))}</span><button class="pl" type="button" data-id="${esc(e.id)}">${esc(v?.t || 'Vidéo retirée du catalogue')}</button><button class="del" type="button" data-k="${esc(e.k)}" aria-label="Supprimer cette séance de l'historique">×</button><span class="sub">${hm(e.s)} · ${esc(v?.f || '')}</span></li>`;
+  }
+  $('hist').innerHTML = html + '</ul>';
+}
+
+function goPlay(id) { const v = byId[id]; if (!v) return; st.b = v.b; st.pick = id; saveUi(); location.hash = ''; route(); render(); play(id); }
+$('v-stats').addEventListener('click', e => {
+  const pl = e.target.closest('.pl'); if (pl) { goPlay(pl.dataset.id); return; }
+  const d = e.target.closest('.del'); if (!d) return;
+  const k = d.dataset.k, ent = log[k]; logDel(k);
+  st.undoLog = { k, ent }; renderStats();
+  $('sync').innerHTML = 'Séance supprimée de l\'historique. <button class="btn" id="undolog" type="button" style="min-height:32px;padding:0 10px;font-size:13px">Annuler</button>';
+});
+document.querySelector('footer').addEventListener('click', e => {
+  if (e.target.id !== 'undolog' || !st.undoLog) return;
+  const { k, ent } = st.undoLog; st.undoLog = null; log[k] = ent; saveLog(); remoteLog?.add(k, ent);
+  $('sync').textContent = 'Séance remise dans l\'historique.'; renderStats();
+});
+
+function route() {
+  const s = location.hash === '#stats';
+  $('v-stats').hidden = !s; $('v-tirage').hidden = s; $('h-tirage').hidden = s;
+  $('t-stats').toggleAttribute('aria-current', s); $('t-tirage').toggleAttribute('aria-current', !s);
+  if (s) { $('t-stats').setAttribute('aria-current', 'page'); stop(); renderStats(); } else $('t-tirage').setAttribute('aria-current', 'page');
+}
+addEventListener('hashchange', route);
+
 if (!st.pick || !groups[st.b].some(v => v.id === st.pick) || P(st.b).done.includes(st.pick)) draw(st.b);
-render();
+render(); route();
 
 // Hook pour la synchro (module plus bas)
 window.halteres = {
@@ -261,8 +411,11 @@ window.halteres = {
     for (const [b, x] of Object.entries(remote)) prog[b] = { c: x.c || 1, done: [...(x.done || [])], last: { ...(x.last || {}) } };
     try { localStorage.setItem('halteres.prog', JSON.stringify(prog)); } catch {}
     if (P(st.b).done.includes(st.pick)) draw(st.b);
-    render();
+    render(); if (location.hash === '#stats') renderStats();
   },
+  get log() { return log; },
+  applyLog(remote) { log = remote; saveLog(); if (location.hash === '#stats') renderStats(); },
+  setLogSaver(fn) { remoteLog = fn; },
   setSaver(fn) { remoteSave = fn; },
   status(t) { $('sync').textContent = t; }
 };
@@ -273,7 +426,7 @@ if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catc
 <script type="module">
 import { initializeApp } from 'https://www.gstatic.com/firebasejs/11.0.2/firebase-app.js';
 import { getAuth, GoogleAuthProvider, signInWithPopup, signInWithRedirect, getRedirectResult, onAuthStateChanged, signOut } from 'https://www.gstatic.com/firebasejs/11.0.2/firebase-auth.js';
-import { initializeFirestore, persistentLocalCache, collection, doc, setDoc, onSnapshot } from 'https://www.gstatic.com/firebasejs/11.0.2/firebase-firestore.js';
+import { initializeFirestore, persistentLocalCache, collection, doc, setDoc, deleteDoc, getDoc, onSnapshot } from 'https://www.gstatic.com/firebasejs/11.0.2/firebase-firestore.js';
 
 const app = initializeApp({
   apiKey: 'AIzaSyBwe53fKn157PdPQI9vGxhQEg9V2yrGcrs',
@@ -286,7 +439,7 @@ const app = initializeApp({
 const auth = getAuth(app);
 const fs = initializeFirestore(app, { localCache: persistentLocalCache() });
 const H = window.halteres, acct = document.getElementById('acct');
-let unsub = null;
+let unsub = null, unsubLog = null;
 getRedirectResult(auth).catch(() => {});
 
 acct.addEventListener('click', async e => {
@@ -301,10 +454,10 @@ acct.addEventListener('click', async e => {
 });
 
 onAuthStateChanged(auth, user => {
-  unsub?.(); unsub = null;
+  unsub?.(); unsub = null; unsubLog?.(); unsubLog = null;
   if (!user) {
     acct.innerHTML = '<button type="button" id="login">Se connecter avec Google</button>';
-    H.setSaver(null);
+    H.setSaver(null); H.setLogSaver(null);
     H.status('Progression gardée sur cet appareil : connecte-toi pour la partager entre PC et téléphone');
     return;
   }
@@ -326,6 +479,27 @@ onAuthStateChanged(auth, user => {
     H.apply(remote);
     if (!snap.metadata.fromCache) H.status('Progression synchronisée (PC et téléphone)');
   }, err => H.status('Synchro indisponible (' + err.code + '), progression gardée sur cet appareil'));
+
+  // Historique des séances : un document par séance
+  const sess = collection(fs, 'users', user.uid, 'sessions'), meta = doc(fs, 'users', user.uid, 'meta', 'log');
+  H.setLogSaver({ add: (k, e) => setDoc(doc(sess, k), e).catch(() => {}), del: k => deleteDoc(doc(sess, k)).catch(() => {}) });
+  let firstLog = true;
+  unsubLog = onSnapshot(sess, async snap => {
+    if (firstLog) {
+      if (snap.metadata.fromCache && snap.empty) return;
+      firstLog = false;
+      // Premier passage sur ce compte : on envoie l'historique local une seule fois
+      const m = await getDoc(meta).catch(() => null);
+      if (m && !m.exists()) {
+        const have = new Set(snap.docs.map(d => d.id));
+        for (const [k, e] of Object.entries(H.log)) if (!have.has(k)) setDoc(doc(sess, k), e);
+        setDoc(meta, { seeded: true }).catch(() => {});
+        return;
+      }
+    }
+    const remote = {}; snap.docs.forEach(d => remote[d.id] = d.data());
+    H.applyLog(remote);
+  }, () => {});
 });
 </script>
 </body>

@@ -1,10 +1,13 @@
 # Met à jour le catalogue des vidéos d'Oliver Sjöström et republie l'appli.
 # Usage : .\tools\update.ps1            (met à jour, puis publie sur GitHub Pages)
 #         .\tools\update.ps1 -NoPush    (met à jour sans publier)
-param([switch]$NoPush)
+#         .\tools\update.ps1 -Log       (écrit tout dans data\update.log : utilisé par la tâche planifiée)
+param([switch]$NoPush, [switch]$Log)
 $ErrorActionPreference = 'Stop'
 $root = Split-Path $PSScriptRoot -Parent
 Set-Location $root
+if ($Log) { Start-Transcript -Path "$root\data\update.log" -Append | Out-Null; Write-Host "=== $(Get-Date -Format 'yyyy-MM-dd HH:mm') ===" }
+trap { Write-Host "ERREUR : $_"; if ($Log) { Stop-Transcript | Out-Null }; exit 1 }
 $env:Path = [Environment]::GetEnvironmentVariable('Path','User') + ';' + [Environment]::GetEnvironmentVariable('Path','Machine')
 $channel = 'https://www.youtube.com/@OliverSjostrom/videos'
 $utf8 = New-Object System.Text.UTF8Encoding $false
