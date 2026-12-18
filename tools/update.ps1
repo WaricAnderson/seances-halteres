@@ -1,4 +1,4 @@
-# Met à jour le catalogue des vidéos d'Oliver Sjöström et republie l'appli.
+﻿# Met à jour le catalogue des vidéos d'Oliver Sjöström et republie l'appli.
 # Usage : .\tools\update.ps1            (met à jour, puis publie sur GitHub Pages)
 #         .\tools\update.ps1 -NoPush    (met à jour sans publier)
 #         .\tools\update.ps1 -Log       (écrit tout dans data\update.log : utilisé par la tâche planifiée)

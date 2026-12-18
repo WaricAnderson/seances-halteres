@@ -1,5 +1,5 @@
 // Service worker minimal : réseau d'abord, copie en cache pour l'ouverture hors ligne de la page
-const CACHE = 'halteres-v1';
+const CACHE = 'halteres-v2';
 self.addEventListener('install', e => self.skipWaiting());
 self.addEventListener('activate', e => e.waitUntil(self.clients.claim()));
 self.addEventListener('fetch', e => {
