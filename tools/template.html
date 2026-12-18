@@ -1,0 +1,332 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Séances haltères</title>
+<meta name="description" content="Tirage au sort d'une séance d'haltères parmi les vidéos d'Oliver Sjöström, selon la durée voulue, avec cycles et historique partagé.">
+<meta name="theme-color" content="#d7261e">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#121212);--ink:light-dark(#141414,#f2f2f2);--mut:light-dark(#5d6166,#a4a8ad);--line:light-dark(#e3e4e6,#2c2e31);--red:#d7261e;--red2:light-dark(#b81d16,#ff5a4f);--panel:light-dark(#f3f3f4,#1c1d1f);--iron:light-dark(#2a2d31,#d9dadc)}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:"Barlow Condensed",Impact,sans-serif;line-height:1.05;margin:0}
+.band{padding-block:clamp(22px,4vw,48px);padding-left:max(5vw,16px,env(safe-area-inset-left));padding-right:max(5vw,16px,env(safe-area-inset-right))}
+.wrap{max-width:1240px;margin:0 auto}
+header.band{background:var(--red);color:#fff;padding-top:max(clamp(22px,4vw,48px),env(safe-area-inset-top))}
+.top{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px 20px}
+header h1{font-size:clamp(34px,6vw,52px);font-weight:800}
+header p{margin:6px 0 0;opacity:.92;max-width:62ch}
+#acct{display:flex;align-items:center;gap:10px;font-size:14px}
+#acct button{min-height:40px;padding:0 14px;border-radius:999px;border:2px solid #fff;background:#fff;color:var(--red);font:600 14px Inter,sans-serif;cursor:pointer}
+#acct button.ghost{background:transparent;color:#fff}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:20px}
+.chips button{font:600 17px "Barlow Condensed",sans-serif;min-height:44px;min-width:64px;padding:0 14px;border-radius:999px;border:2px solid rgba(255,255,255,.7);background:transparent;color:#fff;cursor:pointer}
+.chips button[aria-pressed=true]{background:#fff;color:var(--red);border-color:#fff}
+.chips button small{font:500 12px Inter,sans-serif;opacity:.85;margin-left:4px}
+button:focus-visible,a:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+header button:focus-visible{outline-color:#fff}
+.stage{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:clamp(18px,3vw,40px);align-items:center}
+@media(max-width:820px){.stage{grid-template-columns:minmax(0,1fr)}.screen{order:-1}}
+.screen{position:relative;aspect-ratio:16/9;border-radius:14px;overflow:hidden;background:var(--panel)}
+.screen svg,.screen iframe{position:absolute;inset:0;width:100%;height:100%;border:0;display:block}
+.card .kick{color:var(--mut);font-size:14px;margin:0 0 6px}
+.card h2{font-size:clamp(26px,3.6vw,38px);font-weight:700}
+.meta{display:flex;flex-wrap:wrap;gap:6px 18px;color:var(--mut);margin:12px 0 18px;font-size:15px}
+.meta b{color:var(--ink);font-weight:600}
+.acts{display:flex;flex-wrap:wrap;gap:10px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:0 20px;border-radius:10px;font:600 16px Inter,sans-serif;border:2px solid var(--ink);background:transparent;color:var(--ink);cursor:pointer;text-decoration:none}
+.btn.go{background:var(--red);border-color:var(--red);color:#fff}
+.btn.ok{background:var(--ink);color:var(--bg)}
+.btn[disabled]{opacity:.4;cursor:default}
+.yt{display:inline-block;margin-top:10px;font-size:14px;color:var(--mut)}
+.prog{margin-top:22px}
+.bar{height:12px;background:var(--panel);border-radius:6px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--red);border-radius:6px;transition:width .3s}
+@media(prefers-reduced-motion:reduce){.bar i{transition:none}}
+.prog p{margin:8px 0 0;font-size:15px;color:var(--mut)}
+.prog p b{color:var(--ink)}
+.note{min-height:24px;margin-top:12px;font-size:15px;color:var(--red2);font-weight:600}
+.note .btn{min-height:36px;padding:0 12px;margin-left:8px;font-size:14px}
+section.list{background:var(--panel)}
+.lh{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:8px 20px;margin-bottom:14px}
+.lh h2{font-size:clamp(26px,3.4vw,34px)}
+.lh label{font-size:15px;color:var(--mut);display:flex;gap:8px;align-items:center}
+.lh input{width:20px;height:20px;accent-color:var(--red)}
+ul{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr));gap:10px}
+li{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:12px 14px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;align-items:center}
+li.done{opacity:.55}
+li .pl{all:unset;cursor:pointer;font-weight:600;line-height:1.3}
+li .pl:hover{text-decoration:underline}
+li .pl:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+li .sub{grid-column:1;font-size:13px;color:var(--mut)}
+li .tick{grid-row:1/3;grid-column:2;width:44px;height:44px;border-radius:50%;border:2px solid var(--line);background:transparent;color:var(--mut);cursor:pointer;font:700 18px Inter,sans-serif}
+li.done .tick{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+footer{padding:18px max(5vw,16px) max(28px,env(safe-area-inset-bottom));font-size:13px;color:var(--mut);background:var(--panel)}
+footer .wrap{display:flex;flex-wrap:wrap;gap:8px 20px;justify-content:space-between}
+#sync{font-weight:600}
+.cr{flex-basis:100%}.cr a{color:inherit}
+</style>
+</head>
+<body>
+<header class="band"><div class="wrap">
+  <div class="top">
+    <h1>Séances haltères</h1>
+    <div id="acct"><button type="button" id="login">Se connecter avec Google</button></div>
+  </div>
+  <p>Choisis le temps que tu as : je tire une vidéo d'Oliver Sjöström que tu n'as pas encore faite dans ce cycle.</p>
+  <div class="chips" id="chips" role="group" aria-label="Durée"></div>
+</div></header>
+
+<main>
+<section class="band"><div class="wrap stage">
+  <div class="card">
+    <p class="kick" id="kick">Tirage</p>
+    <h2 id="vt">Choisis une durée</h2>
+    <div class="meta" id="vm"></div>
+    <div class="acts">
+      <button class="btn go" id="play" type="button">Lancer la vidéo</button>
+      <button class="btn ok" id="done" type="button">Séance faite</button>
+      <button class="btn" id="reroll" type="button">Autre vidéo</button>
+    </div>
+    <a class="yt" id="yt" href="#" target="_blank" rel="noopener">Ouvrir dans YouTube</a>
+    <div class="note" id="note" role="status"></div>
+    <div class="prog">
+      <div class="bar"><i id="pb" style="width:0%"></i></div>
+      <p id="pt"></p>
+    </div>
+  </div>
+  <div class="screen" id="screen">
+    <svg id="art" viewBox="0 0 400 225" aria-hidden="true">
+      <rect width="400" height="225" fill="var(--panel)"/>
+      <ellipse cx="200" cy="196" rx="150" ry="10" fill="var(--line)"/>
+      <rect x="128" y="104" width="144" height="18" rx="5" fill="var(--iron)"/>
+      <g fill="var(--red)"><rect x="76" y="58" width="30" height="110" rx="9"/><rect x="106" y="74" width="22" height="78" rx="7"/><rect x="272" y="74" width="22" height="78" rx="7"/><rect x="294" y="58" width="30" height="110" rx="9"/></g>
+      <g fill="#000" opacity=".22"><rect x="96" y="58" width="10" height="110" rx="5"/><rect x="120" y="74" width="8" height="78" rx="4"/><rect x="286" y="74" width="8" height="78" rx="4"/><rect x="314" y="58" width="10" height="110" rx="5"/></g>
+      <rect x="64" y="102" width="12" height="22" rx="4" fill="var(--iron)"/><rect x="324" y="102" width="12" height="22" rx="4" fill="var(--iron)"/>
+      <circle cx="200" cy="113" r="30" fill="var(--red)"/><path d="M191 99 L215 113 L191 127 Z" fill="#fff"/>
+      <text id="artm" x="200" y="42" text-anchor="middle" font-family="Barlow Condensed, sans-serif" font-weight="800" font-size="34" fill="var(--ink)"></text>
+    </svg>
+  </div>
+</div></section>
+
+<section class="band list"><div class="wrap">
+  <div class="lh">
+    <h2 id="lt">Vidéos</h2>
+    <label><input type="checkbox" id="hide"> Masquer les séances faites</label>
+  </div>
+  <ul id="list"></ul>
+</div></section>
+</main>
+
+<footer><div class="wrap">
+  <span id="sync">Progression gardée sur cet appareil : connecte-toi pour la partager entre PC et téléphone</span>
+  <span>Catalogue du DATE_CAT · NVID vidéos avec haltères · lecture en streaming depuis YouTube</span>
+  <span class="cr">Vidéos © Oliver Sjöström, tous droits réservés. Elles restent hébergées sur YouTube et sont lues avec le lecteur officiel ; cette appli personnelle n'est ni affiliée ni approuvée par leur auteur. Soutiens-le sur sa chaîne <a href="https://www.youtube.com/@OliverSjostrom" target="_blank" rel="noopener">youtube.com/@OliverSjostrom</a>.</span>
+</div></footer>
+
+<script id="data" type="application/json">/*DATA*/</script>
+<script>
+{
+const V = JSON.parse(document.getElementById('data').textContent);
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmtDur = s => { const m = Math.round(s / 60); return m >= 60 ? Math.floor(m/60) + ' h ' + String(m%60).padStart(2,'0') : m + ' min'; };
+const fmtDate = d => d ? new Date(+d.slice(0,4), +d.slice(4,6)-1, +d.slice(6,8)).toLocaleDateString('fr-FR', {month:'short', year:'numeric'}) : '';
+const today = () => { const n = new Date(); return n.getFullYear() + '-' + String(n.getMonth()+1).padStart(2,'0') + '-' + String(n.getDate()).padStart(2,'0'); };
+const shortDay = s => new Date(s + 'T12:00').toLocaleDateString('fr-FR', {day:'numeric', month:'short'});
+const url = id => 'https://www.youtube.com/watch?v=' + id;
+
+// Groupes par durée annoncée ("20 Min" dans le titre)
+const groups = {};
+for (const v of V) (groups[v.b] ||= []).push(v);
+const keys = Object.keys(groups).map(Number).sort((a,b) => a-b);
+const label = b => b >= 60 ? (b % 60 ? Math.floor(b/60) + ' h ' + (b%60) : (b/60) + ' h') : b + ' min';
+
+// Progression par durée : {c: n° de cycle, done: [ids du cycle en cours], last: {id: 'AAAA-MM-JJ'}}
+let prog = {};
+try { prog = JSON.parse(localStorage.getItem('halteres.prog') || '{}'); } catch {}
+const P = b => prog[b] ||= { c: 1, done: [], last: {} };
+
+let st = { b: null, pick: null, hide: false, undo: null, playing: null };
+try { Object.assign(st, JSON.parse(localStorage.getItem('halteres.ui') || '{}')); } catch {}
+if (!keys.includes(st.b)) st.b = keys.includes(20) ? 20 : keys[0];
+const saveUi = () => { try { localStorage.setItem('halteres.ui', JSON.stringify({ b: st.b, hide: st.hide, pick: st.pick })); } catch {} };
+
+const remaining = b => { const d = new Set(P(b).done); return groups[b].filter(v => !d.has(v.id)); };
+
+function draw(b) {
+  const pool = remaining(b).filter(v => v.id !== st.pick);
+  const src = pool.length ? pool : remaining(b);
+  st.pick = src.length ? src[Math.floor(Math.random() * src.length)].id : null;
+  stop(); saveUi();
+}
+
+// Lecteur YouTube intégré (streaming, rien n'est téléchargé)
+function play(id) {
+  st.playing = id;
+  $('screen').innerHTML = `<iframe src="https://www.youtube-nocookie.com/embed/${encodeURIComponent(id)}?autoplay=1&rel=0&playsinline=1" title="Lecteur vidéo" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>`;
+  $('screen').scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'nearest' });
+}
+const artHTML = $('screen').innerHTML;
+function stop() { if (st.playing) { st.playing = null; $('screen').innerHTML = artHTML; } }
+
+function render() {
+  const b = st.b, g = groups[b], p = P(b);
+  $('chips').innerHTML = keys.map(k => `<button type="button" data-b="${k}" aria-pressed="${k === b}">${label(k)}<small>${groups[k].length}</small></button>`).join('');
+  const v = g.find(x => x.id === st.pick);
+  if ($('artm')) $('artm').textContent = label(b);
+  if (v) {
+    $('kick').textContent = 'Ta séance de ' + label(b);
+    $('vt').textContent = v.t;
+    const last = p.last[v.id];
+    $('vm').innerHTML = [`<span>Durée réelle <b>${fmtDur(v.s)}</b></span>`, `<span>${esc(v.f)}${v.h ? ' · cardio' : ''}</span>`, v.d ? `<span>Publiée ${esc(fmtDate(v.d))}</span>` : '', last ? `<span>Dernière fois <b>${esc(shortDay(last))}</b></span>` : `<span><b>Jamais faite</b></span>`].join('');
+    $('yt').href = url(v.id);
+  }
+  const n = p.done.filter(id => g.some(x => x.id === id)).length;
+  $('pb').style.width = (100 * n / g.length) + '%';
+  $('pt').innerHTML = `<b>${n} / ${g.length}</b> faites · cycle ${p.c} · il en reste ${g.length - n}`;
+  $('reroll').disabled = remaining(b).length < 2;
+  $('lt').textContent = 'Les ' + g.length + ' vidéos de ' + label(b);
+  $('hide').checked = st.hide;
+  const ds = new Set(p.done);
+  $('list').innerHTML = g.filter(x => !st.hide || !ds.has(x.id)).map(x => {
+    const d = ds.has(x.id), last = p.last[x.id];
+    return `<li class="${d ? 'done' : ''}"><button class="pl" type="button" data-id="${esc(x.id)}">${esc(x.t)}</button><span class="sub">${fmtDur(x.s)} · ${esc(x.f)}${last ? ' · faite le ' + esc(shortDay(last)) : ''}</span><button class="tick" type="button" data-id="${esc(x.id)}" aria-label="${d ? 'Remettre dans le tirage' : 'Marquer comme faite'}" aria-pressed="${d}">✓</button></li>`;
+  }).join('');
+}
+
+// Sauvegarde : locale toujours, Firestore si connecté (branché plus bas)
+let remoteSave = null;
+function persist(b) {
+  try { localStorage.setItem('halteres.prog', JSON.stringify(prog)); } catch {}
+  remoteSave?.(b, prog[b]);
+}
+
+const undoBtn = '<button class="btn" id="undo" type="button">Annuler</button>';
+function markDone(b, id) {
+  const p = P(b), g = groups[b];
+  st.undo = { b, prev: JSON.parse(JSON.stringify(p)) };
+  if (!p.done.includes(id)) p.done.push(id);
+  p.last[id] = today();
+  let msg = 'Bravo, séance enregistrée.';
+  if (g.every(x => p.done.includes(x.id))) { p.c += 1; p.done = []; msg = `Toutes les vidéos de ${label(b)} sont faites. Le cycle ${p.c} commence.`; }
+  $('note').innerHTML = esc(msg) + undoBtn;
+  persist(b);
+}
+function unmark(b, id) {
+  const p = P(b);
+  st.undo = { b, prev: JSON.parse(JSON.stringify(p)) };
+  p.done = p.done.filter(x => x !== id);
+  $('note').innerHTML = 'Remise dans le tirage.' + undoBtn;
+  persist(b);
+}
+
+$('chips').addEventListener('click', e => {
+  const t = e.target.closest('button[data-b]'); if (!t) return;
+  st.b = +t.dataset.b; $('note').textContent = ''; draw(st.b); render();
+});
+$('play').addEventListener('click', () => { if (st.pick) play(st.pick); });
+$('screen').addEventListener('click', () => { if (!st.playing && st.pick) play(st.pick); });
+$('reroll').addEventListener('click', () => { $('note').textContent = ''; draw(st.b); render(); });
+$('done').addEventListener('click', () => { if (!st.pick) return; markDone(st.b, st.pick); draw(st.b); render(); });
+$('hide').addEventListener('change', e => { st.hide = e.target.checked; saveUi(); render(); });
+$('list').addEventListener('click', e => {
+  const pl = e.target.closest('.pl');
+  if (pl) { st.pick = pl.dataset.id; saveUi(); render(); play(st.pick); return; }
+  const t = e.target.closest('.tick'); if (!t) return;
+  const id = t.dataset.id;
+  if (P(st.b).done.includes(id)) unmark(st.b, id); else { markDone(st.b, id); if (id === st.pick) draw(st.b); }
+  render();
+});
+$('note').addEventListener('click', e => {
+  if (e.target.id !== 'undo' || !st.undo) return;
+  const b = st.undo.b; prog[b] = st.undo.prev; st.undo = null;
+  $('note').textContent = 'Annulé.'; persist(b); render();
+});
+
+if (!st.pick || !groups[st.b].some(v => v.id === st.pick) || P(st.b).done.includes(st.pick)) draw(st.b);
+render();
+
+// Hook pour la synchro (module plus bas)
+window.halteres = {
+  get prog() { return prog; },
+  apply(remote) {
+    for (const [b, x] of Object.entries(remote)) prog[b] = { c: x.c || 1, done: [...(x.done || [])], last: { ...(x.last || {}) } };
+    try { localStorage.setItem('halteres.prog', JSON.stringify(prog)); } catch {}
+    if (P(st.b).done.includes(st.pick)) draw(st.b);
+    render();
+  },
+  setSaver(fn) { remoteSave = fn; },
+  status(t) { $('sync').textContent = t; }
+};
+
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
+}
+</script>
+<script type="module">
+import { initializeApp } from 'https://www.gstatic.com/firebasejs/11.0.2/firebase-app.js';
+import { getAuth, GoogleAuthProvider, signInWithPopup, signInWithRedirect, getRedirectResult, onAuthStateChanged, signOut } from 'https://www.gstatic.com/firebasejs/11.0.2/firebase-auth.js';
+import { initializeFirestore, persistentLocalCache, collection, doc, setDoc, onSnapshot } from 'https://www.gstatic.com/firebasejs/11.0.2/firebase-firestore.js';
+
+const app = initializeApp({
+  apiKey: 'AIzaSyBwe53fKn157PdPQI9vGxhQEg9V2yrGcrs',
+  authDomain: 'seances-halteres.firebaseapp.com',
+  projectId: 'seances-halteres',
+  storageBucket: 'seances-halteres.firebasestorage.app',
+  messagingSenderId: '411804031332',
+  appId: '1:411804031332:web:e039a0f55c87306b148271'
+});
+const auth = getAuth(app);
+const fs = initializeFirestore(app, { localCache: persistentLocalCache() });
+const H = window.halteres, acct = document.getElementById('acct');
+let unsub = null;
+getRedirectResult(auth).catch(() => {});
+
+acct.addEventListener('click', async e => {
+  if (e.target.id === 'login') {
+    const pr = new GoogleAuthProvider();
+    try { await signInWithPopup(auth, pr); }
+    catch (err) {
+      if (/popup-blocked|operation-not-supported|cancelled-popup/.test(err.code || '')) signInWithRedirect(auth, pr);
+      else H.status('Connexion impossible : ' + (err.code || err.message));
+    }
+  } else if (e.target.id === 'logout') signOut(auth);
+});
+
+onAuthStateChanged(auth, user => {
+  unsub?.(); unsub = null;
+  if (!user) {
+    acct.innerHTML = '<button type="button" id="login">Se connecter avec Google</button>';
+    H.setSaver(null);
+    H.status('Progression gardée sur cet appareil : connecte-toi pour la partager entre PC et téléphone');
+    return;
+  }
+  const name = document.createElement('span'); name.textContent = user.displayName || user.email || '';
+  acct.replaceChildren(name); acct.insertAdjacentHTML('beforeend', '<button type="button" id="logout" class="ghost">Déconnexion</button>');
+  const col = collection(fs, 'users', user.uid, 'cycles');
+  H.setSaver((b, data) => setDoc(doc(col, 'b' + b), data).then(() => H.status('Progression synchronisée (PC et téléphone)')).catch(() => H.status('Échec de la synchro, progression gardée sur cet appareil')));
+  H.status('Synchronisation…');
+  let first = true;
+  unsub = onSnapshot(col, snap => {
+    if (first) {
+      first = false;
+      if (snap.metadata.fromCache && snap.empty) { first = true; return; }
+      // Premier passage : on envoie la progression locale des durées absentes en ligne
+      const have = new Set(snap.docs.map(d => d.id.slice(1)));
+      for (const [b, data] of Object.entries(H.prog)) if (!have.has(b) && (data.done.length || Object.keys(data.last).length)) setDoc(doc(col, 'b' + b), data);
+    }
+    const remote = {}; snap.docs.forEach(d => remote[d.id.slice(1)] = d.data());
+    H.apply(remote);
+    if (!snap.metadata.fromCache) H.status('Progression synchronisée (PC et téléphone)');
+  }, err => H.status('Synchro indisponible (' + err.code + '), progression gardée sur cet appareil'));
+});
+</script>
+</body>
+</html>

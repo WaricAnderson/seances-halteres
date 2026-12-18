@@ -1,0 +1,16 @@
+{
+  "name": "Séances haltères",
+  "short_name": "Haltères",
+  "description": "Tirage d'une séance d'haltères selon la durée, avec historique partagé.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#d7261e",
+  "theme_color": "#d7261e",
+  "lang": "fr",
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

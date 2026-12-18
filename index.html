@@ -1,0 +1,332 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Séances haltères</title>
+<meta name="description" content="Tirage au sort d'une séance d'haltères parmi les vidéos d'Oliver Sjöström, selon la durée voulue, avec cycles et historique partagé.">
+<meta name="theme-color" content="#d7261e">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#121212);--ink:light-dark(#141414,#f2f2f2);--mut:light-dark(#5d6166,#a4a8ad);--line:light-dark(#e3e4e6,#2c2e31);--red:#d7261e;--red2:light-dark(#b81d16,#ff5a4f);--panel:light-dark(#f3f3f4,#1c1d1f);--iron:light-dark(#2a2d31,#d9dadc)}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:"Barlow Condensed",Impact,sans-serif;line-height:1.05;margin:0}
+.band{padding-block:clamp(22px,4vw,48px);padding-left:max(5vw,16px,env(safe-area-inset-left));padding-right:max(5vw,16px,env(safe-area-inset-right))}
+.wrap{max-width:1240px;margin:0 auto}
+header.band{background:var(--red);color:#fff;padding-top:max(clamp(22px,4vw,48px),env(safe-area-inset-top))}
+.top{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px 20px}
+header h1{font-size:clamp(34px,6vw,52px);font-weight:800}
+header p{margin:6px 0 0;opacity:.92;max-width:62ch}
+#acct{display:flex;align-items:center;gap:10px;font-size:14px}
+#acct button{min-height:40px;padding:0 14px;border-radius:999px;border:2px solid #fff;background:#fff;color:var(--red);font:600 14px Inter,sans-serif;cursor:pointer}
+#acct button.ghost{background:transparent;color:#fff}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:20px}
+.chips button{font:600 17px "Barlow Condensed",sans-serif;min-height:44px;min-width:64px;padding:0 14px;border-radius:999px;border:2px solid rgba(255,255,255,.7);background:transparent;color:#fff;cursor:pointer}
+.chips button[aria-pressed=true]{background:#fff;color:var(--red);border-color:#fff}
+.chips button small{font:500 12px Inter,sans-serif;opacity:.85;margin-left:4px}
+button:focus-visible,a:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+header button:focus-visible{outline-color:#fff}
+.stage{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:clamp(18px,3vw,40px);align-items:center}
+@media(max-width:820px){.stage{grid-template-columns:minmax(0,1fr)}.screen{order:-1}}
+.screen{position:relative;aspect-ratio:16/9;border-radius:14px;overflow:hidden;background:var(--panel)}
+.screen svg,.screen iframe{position:absolute;inset:0;width:100%;height:100%;border:0;display:block}
+.card .kick{color:var(--mut);font-size:14px;margin:0 0 6px}
+.card h2{font-size:clamp(26px,3.6vw,38px);font-weight:700}
+.meta{display:flex;flex-wrap:wrap;gap:6px 18px;color:var(--mut);margin:12px 0 18px;font-size:15px}
+.meta b{color:var(--ink);font-weight:600}
+.acts{display:flex;flex-wrap:wrap;gap:10px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:0 20px;border-radius:10px;font:600 16px Inter,sans-serif;border:2px solid var(--ink);background:transparent;color:var(--ink);cursor:pointer;text-decoration:none}
+.btn.go{background:var(--red);border-color:var(--red);color:#fff}
+.btn.ok{background:var(--ink);color:var(--bg)}
+.btn[disabled]{opacity:.4;cursor:default}
+.yt{display:inline-block;margin-top:10px;font-size:14px;color:var(--mut)}
+.prog{margin-top:22px}
+.bar{height:12px;background:var(--panel);border-radius:6px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--red);border-radius:6px;transition:width .3s}
+@media(prefers-reduced-motion:reduce){.bar i{transition:none}}
+.prog p{margin:8px 0 0;font-size:15px;color:var(--mut)}
+.prog p b{color:var(--ink)}
+.note{min-height:24px;margin-top:12px;font-size:15px;color:var(--red2);font-weight:600}
+.note .btn{min-height:36px;padding:0 12px;margin-left:8px;font-size:14px}
+section.list{background:var(--panel)}
+.lh{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:8px 20px;margin-bottom:14px}
+.lh h2{font-size:clamp(26px,3.4vw,34px)}
+.lh label{font-size:15px;color:var(--mut);display:flex;gap:8px;align-items:center}
+.lh input{width:20px;height:20px;accent-color:var(--red)}
+ul{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr));gap:10px}
+li{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:12px 14px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;align-items:center}
+li.done{opacity:.55}
+li .pl{all:unset;cursor:pointer;font-weight:600;line-height:1.3}
+li .pl:hover{text-decoration:underline}
+li .pl:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+li .sub{grid-column:1;font-size:13px;color:var(--mut)}
+li .tick{grid-row:1/3;grid-column:2;width:44px;height:44px;border-radius:50%;border:2px solid var(--line);background:transparent;color:var(--mut);cursor:pointer;font:700 18px Inter,sans-serif}
+li.done .tick{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+footer{padding:18px max(5vw,16px) max(28px,env(safe-area-inset-bottom));font-size:13px;color:var(--mut);background:var(--panel)}
+footer .wrap{display:flex;flex-wrap:wrap;gap:8px 20px;justify-content:space-between}
+#sync{font-weight:600}
+.cr{flex-basis:100%}.cr a{color:inherit}
+</style>
+</head>
+<body>
+<header class="band"><div class="wrap">
+  <div class="top">
+    <h1>Séances haltères</h1>
+    <div id="acct"><button type="button" id="login">Se connecter avec Google</button></div>
+  </div>
+  <p>Choisis le temps que tu as : je tire une vidéo d'Oliver Sjöström que tu n'as pas encore faite dans ce cycle.</p>
+  <div class="chips" id="chips" role="group" aria-label="Durée"></div>
+</div></header>
+
+<main>
+<section class="band"><div class="wrap stage">
+  <div class="card">
+    <p class="kick" id="kick">Tirage</p>
+    <h2 id="vt">Choisis une durée</h2>
+    <div class="meta" id="vm"></div>
+    <div class="acts">
+      <button class="btn go" id="play" type="button">Lancer la vidéo</button>
+      <button class="btn ok" id="done" type="button">Séance faite</button>
+      <button class="btn" id="reroll" type="button">Autre vidéo</button>
+    </div>
+    <a class="yt" id="yt" href="#" target="_blank" rel="noopener">Ouvrir dans YouTube</a>
+    <div class="note" id="note" role="status"></div>
+    <div class="prog">
+      <div class="bar"><i id="pb" style="width:0%"></i></div>
+      <p id="pt"></p>
+    </div>
+  </div>
+  <div class="screen" id="screen">
+    <svg id="art" viewBox="0 0 400 225" aria-hidden="true">
+      <rect width="400" height="225" fill="var(--panel)"/>
+      <ellipse cx="200" cy="196" rx="150" ry="10" fill="var(--line)"/>
+      <rect x="128" y="104" width="144" height="18" rx="5" fill="var(--iron)"/>
+      <g fill="var(--red)"><rect x="76" y="58" width="30" height="110" rx="9"/><rect x="106" y="74" width="22" height="78" rx="7"/><rect x="272" y="74" width="22" height="78" rx="7"/><rect x="294" y="58" width="30" height="110" rx="9"/></g>
+      <g fill="#000" opacity=".22"><rect x="96" y="58" width="10" height="110" rx="5"/><rect x="120" y="74" width="8" height="78" rx="4"/><rect x="286" y="74" width="8" height="78" rx="4"/><rect x="314" y="58" width="10" height="110" rx="5"/></g>
+      <rect x="64" y="102" width="12" height="22" rx="4" fill="var(--iron)"/><rect x="324" y="102" width="12" height="22" rx="4" fill="var(--iron)"/>
+      <circle cx="200" cy="113" r="30" fill="var(--red)"/><path d="M191 99 L215 113 L191 127 Z" fill="#fff"/>
+      <text id="artm" x="200" y="42" text-anchor="middle" font-family="Barlow Condensed, sans-serif" font-weight="800" font-size="34" fill="var(--ink)"></text>
+    </svg>
+  </div>
+</div></section>
+
+<section class="band list"><div class="wrap">
+  <div class="lh">
+    <h2 id="lt">Vidéos</h2>
+    <label><input type="checkbox" id="hide"> Masquer les séances faites</label>
+  </div>
+  <ul id="list"></ul>
+</div></section>
+</main>
+
+<footer><div class="wrap">
+  <span id="sync">Progression gardée sur cet appareil : connecte-toi pour la partager entre PC et téléphone</span>
+  <span>Catalogue du 18 décembre 2026 · 125 vidéos avec haltères · lecture en streaming depuis YouTube</span>
+  <span class="cr">Vidéos © Oliver Sjöström, tous droits réservés. Elles restent hébergées sur YouTube et sont lues avec le lecteur officiel ; cette appli personnelle n'est ni affiliée ni approuvée par leur auteur. Soutiens-le sur sa chaîne <a href="https://www.youtube.com/@OliverSjostrom" target="_blank" rel="noopener">youtube.com/@OliverSjostrom</a>.</span>
+</div></footer>
+
+<script id="data" type="application/json">[{"id":"J8g5AGA_KJY","t":"20 Min Full Body Dumbbell Workout at Home - NO REPEAT (All Standing, Muscle Building)","d":"20261214","s":1370,"b":20,"f":"Corps entier","h":0,"w":"titre"},{"id":"gZ5Mc0UqQN4","t":"1 Hour Full Body Workout With Dumbbells at Home - BUILD MUSCLE & STRENGTH","d":"20261207","s":3754,"b":60,"f":"Corps entier","h":0,"w":"titre"},{"id":"7Q4kBNgerk4","t":"30 Min Full Body HIIT Workout With Dumbbells - BURN 500 CALORIES (Fat Loss & Strength)","d":"20261201","s":1955,"b":30,"f":"Corps entier","h":1,"w":"titre"},{"id":"-2SyTt1pyqg","t":"20 Min STANDING UPPER BODY Workout With Dumbbells - Muscle Building","d":"20261126","s":1326,"b":20,"f":"Haut du corps","h":0,"w":"titre"},{"id":"HThl-cWNjO4","t":"40 Min Full Body Workout With Dumbbells at Home - Build Muscle & Strength","d":"20261123","s":2470,"b":40,"f":"Corps entier","h":0,"w":"titre"},{"id":"QJ9lptZWRDE","t":"20 Min COMPLETE UPPER BODY Workout With Dumbbells - Chest, Shoulders, Arms & Back (Build Muscle)","d":"20261104","s":1326,"b":20,"f":"Haut du corps","h":0,"w":"titre"},{"id":"auXXcrGLPoI","t":"40 Min Full Body Workout With Dumbbells at Home - Muscle Building","d":"20261029","s":2757,"b":40,"f":"Corps entier","h":0,"w":"titre"},{"id":"Oc5CEQ3cows","t":"30 Min CHEST & TRICEPS Workout With Dumbbells at Home (Muscle Gain, No Bench)","d":"20261026","s":1981,"b":30,"f":"Haut du corps","h":0,"w":"titre"},{"id":"gJj_2bPU_E0","t":"30 Min Full Body Workout With Dumbbells at Home - Muscle Building","d":"20261020","s":1834,"b":30,"f":"Corps entier","h":0,"w":"titre"},{"id":"PoBibSd8a1g","t":"30 Min COMPLETE UPPER BODY Workout With Dumbbells (Build Muscle & Strength)","d":"20261015","s":1878,"b":30,"f":"Haut du corps","h":0,"w":"titre"},{"id":"9wAYnol3RB8","t":"30 Min FULL BODY Workout With Dumbbells at Home - Strength Training","d":"20261008","s":1900,"b":30,"f":"Corps entier","h":0,"w":"titre"},{"id":"i04_NE8fjmo","t":"30 Min FULL UPPER BODY Workout With Dumbbells (Build Muscle & Strength)","d":"20260928","s":1903,"b":30,"f":"Haut du corps","h":0,"w":"titre"},{"id":"ROsY15GSNGQ","t":"30 Min TOTAL LOWER BODY Dumbbell Workout at Home - Muscle Building","d":"20260924","s":1898,"b":30,"f":"Bas du corps","h":0,"w":"titre"},{"id":"RnVH2SIWvSw","t":"30 Min FULL UPPER BODY Workout With Dumbbells - Muscle Building","d":"20260917","s":1902,"b":30,"f":"Haut du corps","h":0,"w":"titre"},{"id":"xTYmm1lZPMw","t":"30 Min Lower Body Dumbbell Workout - Legs, Glutes & Hamstrings - Muscle Building","d":"20260910","s":1888,"b":30,"f":"Bas du corps","h":0,"w":"titre"},{"id":"5R4-ZaaS46I","t":"30 Min TOTAL UPPER BODY Workout With Dumbbells (Build Muscle & Strength)","d":"20260903","s":1901,"b":30,"f":"Haut du corps","h":0,"w":"titre"},{"id":"i-oinZwHLEs","t":"30 Min Lower Body Dumbbell Workout - Legs & Glutes - Build Muscle at Home","d":"20260827","s":1896,"b":30,"f":"Bas du corps","h":0,"w":"titre"},{"id":"DXPmSkWAxnI","t":"50 Min Full Body Dumbbell Workout at Home - Build Muscle & Strength","d":"20260811","s":3384,"b":50,"f":"Corps entier","h":0,"w":"titre"},{"id":"cz2RWtpHN-8","t":"30 Min Full Body Dumbbell HIIT | Build & Burn (No Repeat, No Jumping)","d":"20260803","s":2200,"b":30,"f":"Corps entier","h":1,"w":"titre"},{"id":"xidJR8evx8Q","t":"20 Min TOTAL UPPER BODY Workout With Dumbbells (Build Muscle & Strength)","d":"20260709","s":1578,"b":20,"f":"Haut du corps","h":0,"w":"titre"},{"id":"J3-ZctFDCd0","t":"30 Min Lower Body Dumbbell Workout | Build Strength (At Home)","d":"20260706","s":1917,"b":30,"f":"Bas du corps","h":0,"w":"titre"},{"id":"ymlMBXdBqgU","t":"40 Min Full Body Dumbbell Workout at Home to Build Muscle","d":"20260618","s":2620,"b":40,"f":"Corps entier","h":0,"w":"titre"},{"id":"4wUmciVSHsE","t":"30 Min Arms & Shoulders Workout - Bigger Biceps & 3D Shoulders at Home","d":"20260611","s":1831,"b":30,"f":"Haut du corps","h":0,"w":"description"},{"id":"Cd5edkxf5bM","t":"30 Min Total Upper Body Dumbbell Workout at Home to Build Muscle","d":"20260525","s":2236,"b":30,"f":"Haut du corps","h":0,"w":"titre"},{"id":"UMC91LbkAL8","t":"20 Min Total Upper Body Dumbbell Workout at Home to Build Muscle","d":"20260518","s":1588,"b":20,"f":"Haut du corps","h":0,"w":"titre"},{"id":"kFn_tkoDdxs","t":"30 Min Arms & Abs Dumbbell Workout At Home - Strong Arms & Defined Abs","d":"20260511","s":2048,"b":30,"f":"Haut du corps","h":0,"w":"titre"},{"id":"YjeuK8T5a4Y","t":"30 Min Lower Body Workout With Dumbbells - Build Strong Legs at Home","d":"20260430","s":1917,"b":30,"f":"Bas du corps","h":0,"w":"titre"},{"id":"Mn1EnQhzhlU","t":"50 Min Full Body Dumbbell Workout at Home to Build Muscle","d":"20260427","s":3230,"b":50,"f":"Corps entier","h":0,"w":"titre"},{"id":"hIx-NoCPWmY","t":"50 Min Total Upper Body Dumbbell Workout at Home to Build Muscle","d":"20260423","s":3134,"b":50,"f":"Haut du corps","h":0,"w":"titre"},{"id":"0Y23U_Tvcgg","t":"25 Min Upper Body Workout with Dumbbells - Back & Shoulders at Home","d":"20260416","s":1593,"b":25,"f":"Haut du corps","h":0,"w":"titre"},{"id":"SRYUm74HtoQ","t":"12 Minute Tricep Workout at Home with Dumbbells","d":"20260409","s":712,"b":10,"f":"Corps entier","h":0,"w":"titre"},{"id":"kto2vBCeW-4","t":"40 Min Full Body Dumbbell Workout at Home to Build Muscle","d":"20260330","s":2646,"b":40,"f":"Corps entier","h":0,"w":"titre"},{"id":"uOrxlbs9wKY","t":"30 Min Lower Body Workout With Dumbbells - Build Strong Legs at Home","d":"20260326","s":1888,"b":30,"f":"Bas du corps","h":0,"w":"titre"},{"id":"NkXN0xHBaUA","t":"20 Min Back Workout at Home (Dumbbells Only)","d":"20260312","s":1373,"b":20,"f":"Haut du corps","h":0,"w":"titre"},{"id":"UPK2rSPcYP4","t":"30 Min Full Body Dumbbell Workout at Home to Build Muscle","d":"20260302","s":1916,"b":30,"f":"Corps entier","h":0,"w":"titre"},{"id":"22FAMVxokSI","t":"30 Min Full Body Dumbbell HIIT Workout - Strength Training & Fat Burn at Home","d":"20260227","s":1885,"b":30,"f":"Corps entier","h":1,"w":"titre"},{"id":"Xa969dPr3PE","t":"20 Min Leg Workout With Dumbbells at Home - Build Muscle & Lower Body Strength","d":"20260219","s":1343,"b":20,"f":"Bas du corps","h":0,"w":"titre"},{"id":"p9GEd5tfF-k","t":"30 Min Full Body Dumbbell Workout at Home - Build Muscle","d":"20260129","s":1911,"b":30,"f":"Corps entier","h":0,"w":"titre"},{"id":"1chyAESn1kw","t":"30 Min Full Body Dumbbell Workout - Build Muscle & Strength at Home","d":"20260105","s":1962,"b":30,"f":"Corps entier","h":0,"w":"titre"},{"id":"xk0EOA9kySI","t":"10 Min Standing Arm Workout With Dumbbells","d":"20251218","s":706,"b":10,"f":"Corps entier","h":0,"w":"titre"},{"id":"6FQBPWCVqI8","t":"30 Minute Lower Body & Abs Workout With Dumbbells","d":"20251215","s":1997,"b":30,"f":"Bas du corps","h":0,"w":"titre"},{"id":"xogOtKJSQug","t":"20 Minute Chest Workout at Home","d":"20251211","s":1140,"b":20,"f":"Haut du corps","h":0,"w":"tags"},{"id":"ET_LmAUzDjM","t":"10 Min Bicep Workout with Dumbbells at Home","d":"20251127","s":836,"b":10,"f":"Corps entier","h":0,"w":"titre"},{"id":"oo0TWaOEpbc","t":"GET ABS with this INTENSE 10 Min Ab Workout (Dumbbell or Bodyweight)","d":"20251120","s":719,"b":10,"f":"Abdos","h":0,"w":"titre"},{"id":"aWi7ZmIBrZo","t":"30 Min Full Body Dumbbell Workout - Build Muscle & Strength at Home","d":"20251117","s":2224,"b":30,"f":"Corps entier","h":0,"w":"titre"},{"id":"4zs2tzQrGUI","t":"30 Min Full Body Dumbbell Workout - Build Muscle & Strength at Home","d":"20251014","s":1769,"b":30,"f":"Corps entier","h":0,"w":"titre"},{"id":"cy5pVmhIGBo","t":"30 Min Lower Body Dumbbell Workout At Home - Build Muscle","d":"20250918","s":1932,"b":30,"f":"Bas du corps","h":0,"w":"titre"},{"id":"gp7N7rD481M","t":"30 Min Dumbbell Arm Workout - Biceps & Triceps at Home","d":"20250915","s":1763,"b":30,"f":"Haut du corps","h":0,"w":"titre"},{"id":"yeEejwdDsD8","t":"25 Min Full Body Dumbbell Workout - Build Muscle & Strength at Home","d":"20250911","s":1685,"b":25,"f":"Corps entier","h":0,"w":"titre"},{"id":"16ilNZR_B5A","t":"30 Min Upper Body Dumbbell Workout - Chest, Shoulders & Back at Home","d":"20250828","s":2012,"b":30,"f":"Haut du corps","h":0,"w":"titre"},{"id":"ed3B0RrxElk","t":"50 Min Full Body Dumbbell Workout - Build Muscle & Strength at Home","d":"20250804","s":3191,"b":50,"f":"Corps entier","h":0,"w":"titre"},{"id":"tEdI9QBkWhs","t":"30 Min Full Body Dumbbell Workout - Build Muscle & Strength at Home","d":"20250721","s":1920,"b":30,"f":"Corps entier","h":0,"w":"titre"},{"id":"6eH5IetB3Og","t":"30 Min Total Upper Body Dumbbell Workout - Build Muscle & Strength at Home","d":"20250717","s":1860,"b":30,"f":"Haut du corps","h":0,"w":"titre"},{"id":"OEBtDTrSEpI","t":"30 Min Lower Body Dumbbell Workout - Stronger Legs At Home","d":"20250703","s":1920,"b":30,"f":"Bas du corps","h":0,"w":"titre"},{"id":"NO4m1PGkUY8","t":"30 Min Lower Body Dumbbell Workout At Home - Build Muscle","d":"20250519","s":1877,"b":30,"f":"Bas du corps","h":0,"w":"titre"},{"id":"uF8p1aayBeM","t":"30 Min Lower Body Dumbbell Workout At Home - Build Muscle","d":"20250428","s":2047,"b":30,"f":"Bas du corps","h":0,"w":"titre"},{"id":"QoQ7PL9kr6Q","t":"20 Min Full Body Dumbbell Workout At Home - Build Muscle","d":"20250424","s":1287,"b":20,"f":"Corps entier","h":0,"w":"titre"},{"id":"EiP18_lArME","t":"20 Min Back & Biceps Dumbbell Workout At Home - Bigger Arms & Stronger Back","d":"20250327","s":1269,"b":20,"f":"Haut du corps","h":0,"w":"titre"},{"id":"Bm5mEsKc-Ow","t":"30 Min Full Body Dumbbell Workout At Home - Build Muscle","d":"20250313","s":1898,"b":30,"f":"Corps entier","h":0,"w":"titre"},{"id":"vL-ea3zbvuA","t":"30 Min Full Body Dumbbell Workout At Home - Strength & Cardio","d":"20250130","s":1938,"b":30,"f":"Corps entier","h":1,"w":"titre"},{"id":"1EH_0B8Syk0","t":"50 Min Full Body Dumbbell Workout At Home - Build Muscle","d":"20250116","s":3058,"b":50,"f":"Corps entier","h":0,"w":"titre"},{"id":"OfV5kHgRpmM","t":"50 Min Full Body Dumbbell Workout At Home - Build Muscle","d":"20241202","s":3230,"b":50,"f":"Corps entier","h":0,"w":"titre"},{"id":"4GNkf3RSyu4","t":"10 Min KILLER HIIT Workout With Weights - Full Body Cardio At Home","d":"20241128","s":650,"b":10,"f":"Corps entier","h":1,"w":"titre"},{"id":"lu6W-yUTOgo","t":"15 MIN FULL BODY HIIT With Weights - No Repeats, No Jumping, Home Workout","d":"20241031","s":955,"b":15,"f":"Corps entier","h":1,"w":"titre"},{"id":"CKDYo5CeX9E","t":"30 Min Full Body Dumbbell Workout At Home - Build Muscle","d":"20241021","s":1904,"b":30,"f":"Corps entier","h":0,"w":"titre"},{"id":"0avNztqmNec","t":"20 MIN FULL BODY HIIT With Weights - No Repeats, No Jumping, Home Workout","d":"20241003","s":1292,"b":20,"f":"Corps entier","h":1,"w":"titre"},{"id":"2BE-_pPcq0E","t":"50 Min Full Body Dumbbell Workout At Home - Build Muscle","d":"20240919","s":3324,"b":50,"f":"Corps entier","h":0,"w":"titre"},{"id":"JJrNhMIQFgA","t":"30 Min Full Body Dumbbell + Cardio HIIT - Strength & Calorie Burn (no repeat, at home)","d":"20240819","s":1850,"b":30,"f":"Corps entier","h":1,"w":"titre"},{"id":"IUjYQWd2Aqs","t":"30 MIN FULL BODY DUMBBELL Workout - Strength Training - With Weights, At Home","d":"20240812","s":2129,"b":30,"f":"Corps entier","h":0,"w":"titre"},{"id":"f7fNiA8nn78","t":"30 Min FULL BODY Dumbbell HIIT Workout (Advanced)","d":"20240722","s":2260,"b":30,"f":"Corps entier","h":1,"w":"titre"},{"id":"-Y4zolYKQ8o","t":"30 Minute Legs & Abs Workout With Dumbbells - Strengthen & Build Your Lower Body","d":"20240718","s":2092,"b":30,"f":"Bas du corps","h":0,"w":"titre"},{"id":"eIwe4O7gSo8","t":"30 MIN FULL BODY DUMBBELL Workout (Build Muscle & Strength)","d":"20240715","s":2054,"b":30,"f":"Corps entier","h":0,"w":"titre"},{"id":"9SIWa2OQVlM","t":"30 Min Arms & Abs Dumbbell Workout At Home - Strong Arms & Defined Abs","d":"20240708","s":2198,"b":30,"f":"Haut du corps","h":0,"w":"titre"},{"id":"P2223RlLdT4","t":"20 Min UPPER BODY Workout With Dumbbells (Build Muscle & Strength)","d":"20240626","s":1235,"b":20,"f":"Haut du corps","h":0,"w":"titre"},{"id":"-aGYcEPOxdk","t":"30 Min FULL BODY Workout With Dumbbells (Build Muscle & Strength)","d":"20240610","s":1901,"b":30,"f":"Corps entier","h":0,"w":"titre"},{"id":"nixaLRF0Jd8","t":"20 Min TOTAL UPPER BODY Workout With Dumbbells (Build Muscle & Strength)","d":"20240523","s":1471,"b":20,"f":"Haut du corps","h":0,"w":"titre"},{"id":"YA3QBF79S3w","t":"Perfect Back & Biceps Workout To Build Muscle At Home (DUMBBELLS ONLY)","d":"20240509","s":194,"b":5,"f":"Haut du corps","h":0,"w":"titre"},{"id":"GafZxsyR-Bg","t":"Shoulder & Abs Workout To Build Muscle At Home (DUMBBELLS ONLY)","d":"20240507","s":575,"b":10,"f":"Haut du corps","h":0,"w":"titre"},{"id":"NfAdZcwCxSo","t":"20 Minute Arms & Abs Workout With Dumbbells - Upper Body Strength Training - No Repeats","d":"20240429","s":1577,"b":20,"f":"Haut du corps","h":0,"w":"titre"},{"id":"RN3Ubcmr0AA","t":"The Best Chest & Triceps Workout To Build Muscle At Home","d":"20240425","s":684,"b":10,"f":"Haut du corps","h":0,"w":"tags"},{"id":"OwfIid38f0Y","t":"20 Min Full Body Dumbbell Workout (Strength Training)","d":"20240418","s":1531,"b":20,"f":"Corps entier","h":0,"w":"titre"},{"id":"qKnU8kX5d40","t":"40 Min FULL BODY DUMBBELL Workout - ALL STANDING - Strength Training At Home","d":"20240201","s":2898,"b":40,"f":"Corps entier","h":0,"w":"titre"},{"id":"8HLxcBsGYtU","t":"20 MIN STANDING ARMS AND ABS WORKOUT - With Dumbbells - No Crunches or Planks - No Repeats","d":"20240115","s":1523,"b":20,"f":"Haut du corps","h":0,"w":"titre"},{"id":"72Ml5lke8PQ","t":"20 Min FULL BODY DUMBBELL Workout - ALL STANDING - Strength Training At Home","d":"20240108","s":1614,"b":20,"f":"Corps entier","h":0,"w":"titre"},{"id":"AQ3RHwAdB_Y","t":"6 MIN DUMBBELL ABS WORKOUT - Six Pack Ab Routine At Home","d":"20240104","s":454,"b":5,"f":"Abdos","h":0,"w":"titre"},{"id":"fMrzBkHA_94","t":"20 MIN INTENSE ABS + CORE WORKOUT (Dumbbell + Bodyweight)","d":"20231214","s":1272,"b":20,"f":"Abdos","h":0,"w":"titre"},{"id":"YlTYSQQOHEk","t":"20 Min FULL BODY DUMBBELL Workout - Strength Training At Home","d":"20231211","s":1625,"b":20,"f":"Corps entier","h":0,"w":"titre"},{"id":"H-GsGHEUTOI","t":"20 Min FULL BODY DUMBBELL Workout - ALL STANDING - Strength Training At Home","d":"20231207","s":1621,"b":20,"f":"Corps entier","h":0,"w":"titre"},{"id":"OY2YECNqNlk","t":"30 Min FULL BODY DUMBBELL Workout - Strength Training At Home","d":"20231127","s":2443,"b":30,"f":"Corps entier","h":0,"w":"titre"},{"id":"vFfHtUjX2Wc","t":"10 MIN DUMBBELL ABS WORKOUT - At Home Six Pack Ab Routine","d":"20231116","s":609,"b":10,"f":"Abdos","h":0,"w":"titre"},{"id":"a5sYWFM39n4","t":"15 MIN STANDING ARMS AND ABS WORKOUT - With Dumbbells (No Repeats)","d":"20231115","s":1147,"b":15,"f":"Haut du corps","h":0,"w":"titre"},{"id":"M-6oKvS2vxk","t":"12 MIN STANDING ARM WORKOUT - With Dumbbells - Biceps, Triceps and Shoulders (No Pushups)","d":"20231108","s":1004,"b":10,"f":"Haut du corps","h":0,"w":"titre"},{"id":"H0-EoGGP_pU","t":"10 MIN STANDING ARM WORKOUT - With Dumbbells - Shoulders, Biceps and Triceps (No Pushups)","d":"20231101","s":848,"b":10,"f":"Haut du corps","h":0,"w":"titre"},{"id":"gp4-y06wZC4","t":"6 MIN DUMBBELL ABS WORKOUT - At Home Six Pack Ab Routine","d":"20231026","s":378,"b":5,"f":"Abdos","h":0,"w":"titre"},{"id":"KIvTY1KqCH4","t":"15 MIN STANDING ARM WORKOUT - With Dumbbells - Shoulders, Biceps and Triceps (No Pushups)","d":"20231025","s":1195,"b":15,"f":"Haut du corps","h":0,"w":"titre"},{"id":"1y3WhOTQjBM","t":"10 MIN STANDING ARM WORKOUT - With Dumbbells - Biceps, Triceps and Shoulders (No Pushups)","d":"20231018","s":853,"b":10,"f":"Haut du corps","h":0,"w":"titre"},{"id":"ed0ESMSoB4M","t":"20 MIN STANDING DUMBBELL WORKOUT - Full Body Strength Training At Home","d":"20231005","s":1624,"b":20,"f":"Corps entier","h":0,"w":"titre"},{"id":"C4ZjyL3zbJw","t":"12 MIN STANDING ARM WORKOUT With Dumbbells (No Pushups)","d":"20230921","s":974,"b":10,"f":"Corps entier","h":0,"w":"titre"},{"id":"IR110wM7NWQ","t":"40 Min Full Body Dumbbell Workout & Cardio HIIT (Strength + Conditioning)","d":"20230918","s":2601,"b":40,"f":"Corps entier","h":1,"w":"titre"},{"id":"8g_tOYqAxew","t":"30 Min Full Body Dumbbell Workout - Strength Training (At Home, No Repeats)","d":"20230810","s":2116,"b":30,"f":"Corps entier","h":0,"w":"titre"},{"id":"f_Y_CzSHYpU","t":"20 MIN FULL BODY WORKOUT WITH DUMBBELLS - Strength Training At Home","d":"20230727","s":1187,"b":20,"f":"Corps entier","h":0,"w":"titre"},{"id":"6nONTY9iK6w","t":"20 MIN INTENSE FULL BODY Dumbbell Workout - Strength Training At Home (No Repeats)","d":"20230713","s":1188,"b":20,"f":"Corps entier","h":0,"w":"titre"},{"id":"VA2uT6FkB1c","t":"15 MIN STANDING ABS WORKOUT - With Weights - Six Pack At Home","d":"20230608","s":914,"b":15,"f":"Abdos","h":0,"w":"titre"},{"id":"PzSkNcvCjdw","t":"15 MIN STANDING DUMBBELL HIIT WORKOUT - Full Body Strength Training At Home","d":"20230511","s":921,"b":15,"f":"Corps entier","h":1,"w":"titre"},{"id":"iiXE9gfbTvM","t":"20 MIN FULL BODY DUMBBELL WORKOUT | Build Strength At Home","d":"20221110","s":1244,"b":20,"f":"Corps entier","h":0,"w":"titre"},{"id":"Q5Mg97bwJ4Q","t":"30 Min Full Body Dumbbell Workout (HIIT For Strength and Conditioning)","d":"20220505","s":2032,"b":30,"f":"Corps entier","h":1,"w":"titre"},{"id":"dfMHoJsktWM","t":"20 Min Full Body Dumbbell HIIT Workout - All Standing - Strength + Cardio","d":null,"s":1330,"b":20,"f":"Corps entier","h":1,"w":"titre"},{"id":"l5ij5MJpVP0","t":"5 Min Full Body Express - With Weights - Non-Stop, No Repeat Workout","d":null,"s":336,"b":5,"f":"Corps entier","h":0,"w":"titre"},{"id":"xooF5qsLKKY","t":"Total Upper Body Strength - 15 Min Dumbbell Workout for Shoulders, Back, Chest, Biceps & Triceps","d":null,"s":916,"b":15,"f":"Haut du corps","h":0,"w":"titre"},{"id":"BLrKmB1O1pk","t":"30 MIN FULL BODY DUMBBELL HIIT Workout - No Repeat, No Jumping, Strength Training At Home","d":null,"s":1814,"b":30,"f":"Corps entier","h":1,"w":"titre"},{"id":"rmZEUXiFWw0","t":"20 Min Standing Arm Workout with Dumbbells - No Pushups","d":null,"s":1240,"b":20,"f":"Corps entier","h":0,"w":"titre"},{"id":"HYbisx80r5E","t":"The Ultimate Dumbbell Upper Body Workout: All you need in 30 Minutes","d":null,"s":1952,"b":30,"f":"Haut du corps","h":0,"w":"titre"},{"id":"hT5VD0zdiBc","t":"15 Min Upper Body Dumbbell Workout (Arms, Chest, Back, Shoulders)","d":null,"s":994,"b":15,"f":"Haut du corps","h":0,"w":"titre"},{"id":"4Mq-C-MA38k","t":"10 MIN STANDING ARM WORKOUT - No Repeat, Upper Body Dumbbell Workout","d":null,"s":640,"b":10,"f":"Haut du corps","h":0,"w":"titre"},{"id":"3wBDx47DzTs","t":"20 Min Upper Body Dumbbell Workout (Build Muscle & Strength)","d":null,"s":1133,"b":20,"f":"Haut du corps","h":0,"w":"titre"},{"id":"tWE7Pkxuyqw","t":"20 MIN FULL BODY DUMBBELL WORKOUT | Build Muscle & Strength At Home","d":null,"s":1385,"b":20,"f":"Corps entier","h":0,"w":"titre"},{"id":"DZzvoXF1Ekc","t":"15 MIN FULL BODY DUMBBELL WORKOUT | Build Strength & Muscle At Home","d":null,"s":1024,"b":15,"f":"Corps entier","h":0,"w":"titre"},{"id":"9J0w7idi9NE","t":"10 Min Arms & Abs Dumbbell Workout - Tone Your Upper Body & Core - LIVE Session","d":null,"s":644,"b":10,"f":"Haut du corps","h":0,"w":"titre"},{"id":"xLefP07rJJI","t":"40 Min Strength & Cardio HIIT (Full Body Workout With Dumbbells)","d":null,"s":2407,"b":40,"f":"Corps entier","h":1,"w":"titre"},{"id":"fGcb4-A-wF0","t":"30 Min Full Body Dumbbell Strength + Cardio HIIT Workout (No Repeat, Home Workout)","d":null,"s":1857,"b":30,"f":"Corps entier","h":1,"w":"titre"},{"id":"k-iDOb5fSqk","t":"20 Min Upper Body Dumbbell Workout (Chest & Arms)","d":null,"s":1410,"b":20,"f":"Haut du corps","h":0,"w":"titre"},{"id":"sBj0Smf3mMU","t":"20 Min Full Body Dumbbell Workout (Strength, Home Workout)","d":null,"s":1218,"b":20,"f":"Corps entier","h":0,"w":"titre"},{"id":"YP14c-ilbjg","t":"30 Min Lower Body Power | Leg Workout With Dumbbells At Home","d":null,"s":1857,"b":30,"f":"Bas du corps","h":0,"w":"titre"},{"id":"1tyt4Zku9zg","t":"20 Min Upper Body Fire Workout (Dumbbells)","d":null,"s":1471,"b":20,"f":"Haut du corps","h":0,"w":"titre"},{"id":"_-vLKmn28iU","t":"20 Min Leg Workout With Dumbbells At Home","d":null,"s":1242,"b":20,"f":"Corps entier","h":0,"w":"titre"}]</script>
+<script>
+{
+const V = JSON.parse(document.getElementById('data').textContent);
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmtDur = s => { const m = Math.round(s / 60); return m >= 60 ? Math.floor(m/60) + ' h ' + String(m%60).padStart(2,'0') : m + ' min'; };
+const fmtDate = d => d ? new Date(+d.slice(0,4), +d.slice(4,6)-1, +d.slice(6,8)).toLocaleDateString('fr-FR', {month:'short', year:'numeric'}) : '';
+const today = () => { const n = new Date(); return n.getFullYear() + '-' + String(n.getMonth()+1).padStart(2,'0') + '-' + String(n.getDate()).padStart(2,'0'); };
+const shortDay = s => new Date(s + 'T12:00').toLocaleDateString('fr-FR', {day:'numeric', month:'short'});
+const url = id => 'https://www.youtube.com/watch?v=' + id;
+
+// Groupes par durée annoncée ("20 Min" dans le titre)
+const groups = {};
+for (const v of V) (groups[v.b] ||= []).push(v);
+const keys = Object.keys(groups).map(Number).sort((a,b) => a-b);
+const label = b => b >= 60 ? (b % 60 ? Math.floor(b/60) + ' h ' + (b%60) : (b/60) + ' h') : b + ' min';
+
+// Progression par durée : {c: n° de cycle, done: [ids du cycle en cours], last: {id: 'AAAA-MM-JJ'}}
+let prog = {};
+try { prog = JSON.parse(localStorage.getItem('halteres.prog') || '{}'); } catch {}
+const P = b => prog[b] ||= { c: 1, done: [], last: {} };
+
+let st = { b: null, pick: null, hide: false, undo: null, playing: null };
+try { Object.assign(st, JSON.parse(localStorage.getItem('halteres.ui') || '{}')); } catch {}
+if (!keys.includes(st.b)) st.b = keys.includes(20) ? 20 : keys[0];
+const saveUi = () => { try { localStorage.setItem('halteres.ui', JSON.stringify({ b: st.b, hide: st.hide, pick: st.pick })); } catch {} };
+
+const remaining = b => { const d = new Set(P(b).done); return groups[b].filter(v => !d.has(v.id)); };
+
+function draw(b) {
+  const pool = remaining(b).filter(v => v.id !== st.pick);
+  const src = pool.length ? pool : remaining(b);
+  st.pick = src.length ? src[Math.floor(Math.random() * src.length)].id : null;
+  stop(); saveUi();
+}
+
+// Lecteur YouTube intégré (streaming, rien n'est téléchargé)
+function play(id) {
+  st.playing = id;
+  $('screen').innerHTML = `<iframe src="https://www.youtube-nocookie.com/embed/${encodeURIComponent(id)}?autoplay=1&rel=0&playsinline=1" title="Lecteur vidéo" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>`;
+  $('screen').scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'nearest' });
+}
+const artHTML = $('screen').innerHTML;
+function stop() { if (st.playing) { st.playing = null; $('screen').innerHTML = artHTML; } }
+
+function render() {
+  const b = st.b, g = groups[b], p = P(b);
+  $('chips').innerHTML = keys.map(k => `<button type="button" data-b="${k}" aria-pressed="${k === b}">${label(k)}<small>${groups[k].length}</small></button>`).join('');
+  const v = g.find(x => x.id === st.pick);
+  if ($('artm')) $('artm').textContent = label(b);
+  if (v) {
+    $('kick').textContent = 'Ta séance de ' + label(b);
+    $('vt').textContent = v.t;
+    const last = p.last[v.id];
+    $('vm').innerHTML = [`<span>Durée réelle <b>${fmtDur(v.s)}</b></span>`, `<span>${esc(v.f)}${v.h ? ' · cardio' : ''}</span>`, v.d ? `<span>Publiée ${esc(fmtDate(v.d))}</span>` : '', last ? `<span>Dernière fois <b>${esc(shortDay(last))}</b></span>` : `<span><b>Jamais faite</b></span>`].join('');
+    $('yt').href = url(v.id);
+  }
+  const n = p.done.filter(id => g.some(x => x.id === id)).length;
+  $('pb').style.width = (100 * n / g.length) + '%';
+  $('pt').innerHTML = `<b>${n} / ${g.length}</b> faites · cycle ${p.c} · il en reste ${g.length - n}`;
+  $('reroll').disabled = remaining(b).length < 2;
+  $('lt').textContent = 'Les ' + g.length + ' vidéos de ' + label(b);
+  $('hide').checked = st.hide;
+  const ds = new Set(p.done);
+  $('list').innerHTML = g.filter(x => !st.hide || !ds.has(x.id)).map(x => {
+    const d = ds.has(x.id), last = p.last[x.id];
+    return `<li class="${d ? 'done' : ''}"><button class="pl" type="button" data-id="${esc(x.id)}">${esc(x.t)}</button><span class="sub">${fmtDur(x.s)} · ${esc(x.f)}${last ? ' · faite le ' + esc(shortDay(last)) : ''}</span><button class="tick" type="button" data-id="${esc(x.id)}" aria-label="${d ? 'Remettre dans le tirage' : 'Marquer comme faite'}" aria-pressed="${d}">✓</button></li>`;
+  }).join('');
+}
+
+// Sauvegarde : locale toujours, Firestore si connecté (branché plus bas)
+let remoteSave = null;
+function persist(b) {
+  try { localStorage.setItem('halteres.prog', JSON.stringify(prog)); } catch {}
+  remoteSave?.(b, prog[b]);
+}
+
+const undoBtn = '<button class="btn" id="undo" type="button">Annuler</button>';
+function markDone(b, id) {
+  const p = P(b), g = groups[b];
+  st.undo = { b, prev: JSON.parse(JSON.stringify(p)) };
+  if (!p.done.includes(id)) p.done.push(id);
+  p.last[id] = today();
+  let msg = 'Bravo, séance enregistrée.';
+  if (g.every(x => p.done.includes(x.id))) { p.c += 1; p.done = []; msg = `Toutes les vidéos de ${label(b)} sont faites. Le cycle ${p.c} commence.`; }
+  $('note').innerHTML = esc(msg) + undoBtn;
+  persist(b);
+}
+function unmark(b, id) {
+  const p = P(b);
+  st.undo = { b, prev: JSON.parse(JSON.stringify(p)) };
+  p.done = p.done.filter(x => x !== id);
+  $('note').innerHTML = 'Remise dans le tirage.' + undoBtn;
+  persist(b);
+}
+
+$('chips').addEventListener('click', e => {
+  const t = e.target.closest('button[data-b]'); if (!t) return;
+  st.b = +t.dataset.b; $('note').textContent = ''; draw(st.b); render();
+});
+$('play').addEventListener('click', () => { if (st.pick) play(st.pick); });
+$('screen').addEventListener('click', () => { if (!st.playing && st.pick) play(st.pick); });
+$('reroll').addEventListener('click', () => { $('note').textContent = ''; draw(st.b); render(); });
+$('done').addEventListener('click', () => { if (!st.pick) return; markDone(st.b, st.pick); draw(st.b); render(); });
+$('hide').addEventListener('change', e => { st.hide = e.target.checked; saveUi(); render(); });
+$('list').addEventListener('click', e => {
+  const pl = e.target.closest('.pl');
+  if (pl) { st.pick = pl.dataset.id; saveUi(); render(); play(st.pick); return; }
+  const t = e.target.closest('.tick'); if (!t) return;
+  const id = t.dataset.id;
+  if (P(st.b).done.includes(id)) unmark(st.b, id); else { markDone(st.b, id); if (id === st.pick) draw(st.b); }
+  render();
+});
+$('note').addEventListener('click', e => {
+  if (e.target.id !== 'undo' || !st.undo) return;
+  const b = st.undo.b; prog[b] = st.undo.prev; st.undo = null;
+  $('note').textContent = 'Annulé.'; persist(b); render();
+});
+
+if (!st.pick || !groups[st.b].some(v => v.id === st.pick) || P(st.b).done.includes(st.pick)) draw(st.b);
+render();
+
+// Hook pour la synchro (module plus bas)
+window.halteres = {
+  get prog() { return prog; },
+  apply(remote) {
+    for (const [b, x] of Object.entries(remote)) prog[b] = { c: x.c || 1, done: [...(x.done || [])], last: { ...(x.last || {}) } };
+    try { localStorage.setItem('halteres.prog', JSON.stringify(prog)); } catch {}
+    if (P(st.b).done.includes(st.pick)) draw(st.b);
+    render();
+  },
+  setSaver(fn) { remoteSave = fn; },
+  status(t) { $('sync').textContent = t; }
+};
+
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
+}
+</script>
+<script type="module">
+import { initializeApp } from 'https://www.gstatic.com/firebasejs/11.0.2/firebase-app.js';
+import { getAuth, GoogleAuthProvider, signInWithPopup, signInWithRedirect, getRedirectResult, onAuthStateChanged, signOut } from 'https://www.gstatic.com/firebasejs/11.0.2/firebase-auth.js';
+import { initializeFirestore, persistentLocalCache, collection, doc, setDoc, onSnapshot } from 'https://www.gstatic.com/firebasejs/11.0.2/firebase-firestore.js';
+
+const app = initializeApp({
+  apiKey: 'AIzaSyBwe53fKn157PdPQI9vGxhQEg9V2yrGcrs',
+  authDomain: 'seances-halteres.firebaseapp.com',
+  projectId: 'seances-halteres',
+  storageBucket: 'seances-halteres.firebasestorage.app',
+  messagingSenderId: '411804031332',
+  appId: '1:411804031332:web:e039a0f55c87306b148271'
+});
+const auth = getAuth(app);
+const fs = initializeFirestore(app, { localCache: persistentLocalCache() });
+const H = window.halteres, acct = document.getElementById('acct');
+let unsub = null;
+getRedirectResult(auth).catch(() => {});
+
+acct.addEventListener('click', async e => {
+  if (e.target.id === 'login') {
+    const pr = new GoogleAuthProvider();
+    try { await signInWithPopup(auth, pr); }
+    catch (err) {
+      if (/popup-blocked|operation-not-supported|cancelled-popup/.test(err.code || '')) signInWithRedirect(auth, pr);
+      else H.status('Connexion impossible : ' + (err.code || err.message));
+    }
+  } else if (e.target.id === 'logout') signOut(auth);
+});
+
+onAuthStateChanged(auth, user => {
+  unsub?.(); unsub = null;
+  if (!user) {
+    acct.innerHTML = '<button type="button" id="login">Se connecter avec Google</button>';
+    H.setSaver(null);
+    H.status('Progression gardée sur cet appareil : connecte-toi pour la partager entre PC et téléphone');
+    return;
+  }
+  const name = document.createElement('span'); name.textContent = user.displayName || user.email || '';
+  acct.replaceChildren(name); acct.insertAdjacentHTML('beforeend', '<button type="button" id="logout" class="ghost">Déconnexion</button>');
+  const col = collection(fs, 'users', user.uid, 'cycles');
+  H.setSaver((b, data) => setDoc(doc(col, 'b' + b), data).then(() => H.status('Progression synchronisée (PC et téléphone)')).catch(() => H.status('Échec de la synchro, progression gardée sur cet appareil')));
+  H.status('Synchronisation…');
+  let first = true;
+  unsub = onSnapshot(col, snap => {
+    if (first) {
+      first = false;
+      if (snap.metadata.fromCache && snap.empty) { first = true; return; }
+      // Premier passage : on envoie la progression locale des durées absentes en ligne
+      const have = new Set(snap.docs.map(d => d.id.slice(1)));
+      for (const [b, data] of Object.entries(H.prog)) if (!have.has(b) && (data.done.length || Object.keys(data.last).length)) setDoc(doc(col, 'b' + b), data);
+    }
+    const remote = {}; snap.docs.forEach(d => remote[d.id.slice(1)] = d.data());
+    H.apply(remote);
+    if (!snap.metadata.fromCache) H.status('Progression synchronisée (PC et téléphone)');
+  }, err => H.status('Synchro indisponible (' + err.code + '), progression gardée sur cet appareil'));
+});
+</script>
+</body>
+</html>
